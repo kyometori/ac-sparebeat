@@ -5,8 +5,8 @@ import styles from '../../styles/Rating.module.css'
 import type { RatingChartOption } from '../../utils/maps'
 
 const MAX_SCORE = 1_000_000
-const ALPHA = 0.8
-const BETA = 0.2
+const ALPHA = 0.9
+const BETA = 0.1
 const GAMMA = 3
 const WEIGHT_DECAY = 0.95
 const STORAGE_KEY = 'acspb-rating-records'
