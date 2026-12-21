@@ -18,6 +18,8 @@ export interface DifficultyValue {
   nativeSR: number
   /** Math.trunc(2 * 3.5 * nativeSR) / 2 */
   acspbSR: number
+  noteCount: number
+  attackCount: number
 }
 
 export interface DifficultyResult {
@@ -456,7 +458,8 @@ export function calculateDifficulty(chart: SparebeatChart): DifficultyResult {
     const notes4 = parsed.notes.map(n => ({ ...n }))
     const notes5 = [...parsed.notes.map(n => ({ ...n })), ...parsed.attackTimes.map(time => ({ k: 4, h: time, t: -1, attack: true }))].sort((a, b) => a.h - b.h || a.k - b.k)
     const nativeSR = (1 - attackRate) * calculateSR(notes4, parsed.bindZones, 4) + attackRate * calculateSR(notes5, parsed.bindZones, 5)
-    return { nativeSR, acspbSR: Math.trunc(2 * 3.5 * nativeSR) / 2 }
+    const noteCount = parsed.notes.length + parsed.notes.filter(n => n.t >= 0).length
+    return { nativeSR, acspbSR: Math.trunc(2 * 3.5 * nativeSR) / 2, noteCount, attackCount: parsed.attackCount }
   }
   return { easy: calculateOne(chart.map.easy), medium: calculateOne(chart.map.normal), hard: calculateOne(chart.map.hard) }
 }

@@ -1,12 +1,59 @@
-#input {
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	max-width: 720px;
+	margin: 24px auto;
+	padding: 0 12px;
+	text-align: left;
+}
+
+.chartRow {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.chartRow select {
+	padding: 6px 8px;
+	font-size: 15px;
+}
+
+.chartMeta {
+	font-size: 14px;
+	color: #555;
+}
+
+.judgeRow {
 	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
-	gap: 5px;
-	margin: 40px;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 12px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 14px;
+}
+
+.field input {
+	padding: 6px 8px;
+	font-size: 15px;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.hint {
+	font-size: 13px;
+	color: #555;
+	text-align: right;
 }
 
 #show {
-	font-size: 20px;
+	font-size: 24px;
+	font-weight: bold;
+	margin-top: 12px;
 }
 
 #detail {
@@ -14,22 +61,27 @@
 }
 
 #detail-button {
-	margin-top: 100px;
+	margin-top: 48px;
 	cursor: pointer;
 }
 
 #detail-table {
 	margin: 0 auto;
 	border: 1px solid black;
-	width: 50%;
+	width: 60%;
 	border-collapse: collapse;
 }
 
 #detail-table th {
-	width: 50%
+	width: 50%;
 }
 
 #detail-table th, #detail-table td {
-	padding: 5px;
+	padding: 5px 8px;
 	border: 1px solid black;
+}
+
+.formula {
+	font-size: 14px;
+	color: #444;
 }
