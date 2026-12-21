@@ -17,6 +17,7 @@ export interface RatingChartOption {
   artist: string
   diff: 'easy' | 'normal' | 'hard'
   label: string
+  hash: string
   nativeSR: number
   acspbSR: number
   noteCount: number
@@ -85,6 +86,7 @@ export function getRatingOptions(): RatingChartOption[] {
           artist: chart.artist ?? '',
           diff,
           label: formatLevel(d),
+          hash: createHash('sha256').update(JSON.stringify(chart.map[diff] ?? [])).digest('hex'),
           nativeSR: d.nativeSR,
           acspbSR: d.acspbSR,
           noteCount: d.noteCount,

@@ -85,3 +85,78 @@
 	font-size: 14px;
 	color: #444;
 }
+
+.actionRow {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.addBtn {
+	padding: 6px 20px;
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.addBtn:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+.status {
+	font-size: 14px;
+	color: #444;
+}
+
+.totalSection {
+	max-width: 820px;
+	margin: 48px auto 32px;
+	padding: 0 12px;
+}
+
+.totalHeader {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+}
+
+.recordTable {
+	width: 100%;
+	margin: 12px auto 0;
+	border: 1px solid black;
+	border-collapse: collapse;
+}
+
+.recordTable th, .recordTable td {
+	padding: 6px 8px;
+	border: 1px solid black;
+}
+
+.chartCell {
+	text-align: left;
+}
+
+.actionCell {
+	white-space: nowrap;
+}
+
+.rowBtn {
+	padding: 2px 8px;
+	margin: 0 2px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.detailRow td {
+	background: #f5f5f5;
+	font-size: 13px;
+	text-align: left;
+}
+
+.empty {
+	font-size: 14px;
+	color: #555;
+}

@@ -33,6 +33,7 @@ function MainHeaderNav() {
   return (
     <ul>
       <Link href="/"><li>Main Page</li></Link>
+      <Link href="/rating"><li>Rating</li></Link>
       <Link href="/mrsr" id="friend"><li>MeowRim</li></Link>
     </ul>
   )
@@ -42,6 +43,7 @@ function MrsrHeaderNav() {
   return (
     <ul>
       <Link href="/mrsr"><li>Main Page</li></Link>
+      <Link href="/rating"><li>Rating</li></Link>
       <Link href="/" id="friend"><li>AC</li></Link>
     </ul>
   )
