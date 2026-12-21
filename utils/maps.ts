@@ -11,7 +11,7 @@ export const isHiddenMap = (name: string): boolean => name.startsWith('$')
 
 const MAPS_DIR = path.join(process.cwd(), 'maps')
 // shortcut: in-memory hash cache resets on server restart; persist to a JSON file if cold starts get slow.
-const srCache = new Map<string, { hash: string; level: MapDiffData }>()
+const srCache = new Map<string, MapDiffData>()
 
 const formatLevel = (d: DifficultyValue | null): string =>
   d === null ? '-' : Number.isInteger(d.acspbSR) ? String(d.acspbSR) : `${Math.trunc(d.acspbSR)}+`
@@ -31,15 +31,11 @@ export function getChartWithSR(folder: MapFolder, name: string): (SparebeatChart
   const chart = JSON.parse(raw.toString('utf8')) as SparebeatChart & { level: MapDiffData; in?: boolean }
   if (isHiddenMap(name)) return chart
   const hash = createHash('sha256').update(raw).digest('hex')
-  const key = `${folder}/${name}`
-  const cached = srCache.get(key)
-  let level: MapDiffData
-  if (cached?.hash === hash) {
-    level = cached.level
-  } else {
+  let level = srCache.get(hash)
+  if (!level) {
     const sr = calculateDifficulty(chart)
     level = { easy: formatLevel(sr.easy), normal: formatLevel(sr.medium), hard: formatLevel(sr.hard) }
-    srCache.set(key, { hash, level })
+    srCache.set(hash, level)
   }
   return { ...chart, level }
 }
