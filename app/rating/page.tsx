@@ -1,7 +1,7 @@
-import type { NextPage } from 'next'
-import Head from '../components/head'
+'use client'
+
 import { useState, useEffect, useReducer } from 'react'
-import styles from '../styles/Rating.module.css'
+import styles from '../../styles/Rating.module.css'
 
 const SparebeatConstant = {
 	MaxScore: 1_000_000,
@@ -26,7 +26,7 @@ interface RatingData {
   accuracy: number
 }
 
-const RatingCalc: NextPage = () => {
+const RatingCalc = () => {
   const [data, updateData] = useReducer((prev: RatingDataStruct, update: Partial<RatingDataStruct>): RatingDataStruct => {
     if (update.score) {
       const value = +update.score
@@ -138,7 +138,6 @@ const RatingCalc: NextPage = () => {
 
 	return (
 		<>
-			<Head title="Rating Calculator" />
 			<h1>Rating Calculator</h1>
 			<div id={styles.input}>
 				<InputArea title="Score" handleChange={handleScoreChange} value={score} />

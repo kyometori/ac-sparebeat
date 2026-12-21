@@ -1,12 +1,13 @@
-import type { NextPage } from 'next'
-import { useRouter } from 'next/router'
+'use client'
+
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { useOwner, PageOwner } from '../utils/useOwner'
-import { ReactElement } from 'react'
+import { ReactNode } from 'react'
 
-export const Layout: NextPage<{ children: ReactElement }> = (props) => {
-  const { route } = useRouter()
-  const owner = useOwner(route)
+export const Layout = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname()
+  const owner = useOwner(pathname)
 
 	return (
 		<>
@@ -20,7 +21,7 @@ export const Layout: NextPage<{ children: ReactElement }> = (props) => {
       </div>
 
       <div className="main">
-      	{props.children}
+      	{children}
 
         <div style={{ height: '200px' }} />
       </div>
