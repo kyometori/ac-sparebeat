@@ -2,33 +2,12 @@ import Link from 'next/link'
 import styles from '../styles/Home.module.css'
 import { createMetadata } from '../components/head'
 import { PageOwner } from '../utils/useOwner'
-import { readdirSync } from 'fs'
-import { compareDiff } from '../utils/mapDiffCompare'
-import type { MapData } from '../utils/mapType'
+import { getMaps } from '../utils/maps'
 
 export const metadata = createMetadata(PageOwner.AC)
 
-async function getMaps(): Promise<Array<MapData>> {
-  const mapNames = readdirSync('./public/maps/main').filter(file => file.endsWith('.json')).map(n => n.slice(0, -5))
-  const mapData: Array<MapData> = []
-
-  for (const mapName of mapNames) {
-    const { default: map } = await import(`../public/maps/main/${mapName}.json`)
-
-    mapData.push({
-      name: mapName,
-      title: map.title,
-      artist: map.artist,
-      level: map.level,
-      in: map.in ?? false
-    })
-  }
-
-  return mapData.sort((a, b) => compareDiff(a.level, b.level))
-}
-
-export default async function Home() {
-  const data = await getMaps()
+export default function Home() {
+  const data = getMaps('main')
 
   return (
     <>

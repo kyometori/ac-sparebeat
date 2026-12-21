@@ -14,8 +14,9 @@ interface PlayerProps {
 
 export default function Player({ name, title, folder, backHref }: PlayerProps) {
   useScript('https://sparebeat.com/embed/api.js', () => {
+    const encoded = encodeURIComponent(name)
     // @ts-ignore
-    window.Sparebeat.load(`/maps/${folder}/${name}.json`, `/maps/${folder}/${name}.mp3`)
+    window.Sparebeat.load(`/api/maps/${folder}/${encoded}/chart`, `/api/maps/${folder}/${encoded}/track`)
   })
 
   useEffect(() => {
