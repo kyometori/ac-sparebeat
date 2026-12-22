@@ -3,7 +3,7 @@ import type { RatingChartOption } from './maps'
 export const MAX_SCORE = 1_000_000
 export const ALPHA = 0.9
 export const BETA = 0.1
-export const GAMMA = 3
+export const GAMMA = 1.5
 export const WEIGHT_DECAY = 0.95
 
 export interface RatingRecord {
