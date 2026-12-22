@@ -25,7 +25,6 @@ export interface RatingChartOption {
 }
 
 const MAPS_DIR = path.join(process.cwd(), 'maps')
-// shortcut: in-memory hash cache resets on server restart; persist to a JSON file if cold starts get slow.
 const srCache = new Map<string, DifficultyResult>()
 
 const formatLevel = (d: DifficultyValue | null): string =>

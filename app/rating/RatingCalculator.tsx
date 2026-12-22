@@ -296,7 +296,7 @@ function RecordRow({ rank, record, option, calc, weight, weighted, isExpanded, o
             &nbsp;·&nbsp;Rush: {record.rush}
             &nbsp;·&nbsp;Cool: {record.cool}
             &nbsp;·&nbsp;Miss: {record.miss}<br />
-            Judgement Quality: {calc.JQ}
+            Judgement Quality: {fmt(calc.JQ)}
             &nbsp;·&nbsp;Attack Qulity: {fmt(calc.AQ)}
             &nbsp;·&nbsp;Achieved: {fmt(option.nativeSR > 0 ? (calc.rating / option.nativeSR) * 100 : null, 2)}% 
           </td>
