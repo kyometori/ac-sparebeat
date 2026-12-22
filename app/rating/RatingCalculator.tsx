@@ -3,47 +3,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import styles from '../../styles/Rating.module.css'
 import type { RatingChartOption } from '../../utils/maps'
+import { ALPHA, BETA, GAMMA, MAX_SCORE, calculatePR, calculateRanking, type PRResult, type RatingRecord } from '../../utils/pr'
 
-const MAX_SCORE = 1_000_000
-const ALPHA = 0.9
-const BETA = 0.1
-const GAMMA = 3
-const WEIGHT_DECAY = 0.95
 const STORAGE_KEY = 'acspb-rating-records'
-
-interface RatingRecord {
-  id: string
-  chartHash: string
-  score: number
-  just: number
-  rush: number
-  cool: number
-  miss: number
-}
 
 const fmt = (n: number | null, digits = 4): string => (n === null || !Number.isFinite(n) ? '—' : n.toFixed(digits))
 
 const toNonNeg = (raw: string): number => {
   const n = Number(raw)
   return Number.isFinite(n) && n >= 0 ? n : 0
-}
-
-function computeRating(option: RatingChartOption, S: number, J: number, R: number, C: number, M: number) {
-  const N = option.noteCount
-  const A = option.attackCount
-  const clampedS = Math.min(MAX_SCORE, Math.max(0, S))
-  const judged = J + R + C + M
-  const B = Math.max(0, judged - N)
-  const D = N + A + B
-  const P = D > 0 ? MAX_SCORE / D : 0
-  const G = J + 0.5 * R + 0.5 * C
-  // Score is rounded to an integer in-game; snap H to 0.5 units to remove 1/P precision noise.
-  const H = P > 0 ? Math.round((clampedS / P - G) * 2) / 2 : 0
-  const JQ = N > 0 ? G / N : 0
-  const AQ = A > 0 ? H / A : null
-  const Q = Math.max(0, AQ !== null ? ALPHA * JQ + BETA * AQ : JQ)
-  const rating = option.nativeSR * Q ** GAMMA
-  return { N, A, B, J, R, C, M, S: clampedS, D, P, G, H, JQ, AQ, Q, rating, judged }
 }
 
 function loadRecords(): RatingRecord[] {
@@ -85,24 +53,20 @@ export default function RatingCalculator({ options }: { options: RatingChartOpti
 
   const result = useMemo(() => {
     if (!selected) return null
-    return computeRating(selected, toNonNeg(score), toNonNeg(just), toNonNeg(rush), toNonNeg(cool), toNonNeg(miss))
+    return calculatePR(selected, {
+      score: toNonNeg(score),
+      just: toNonNeg(just),
+      rush: toNonNeg(rush),
+      cool: toNonNeg(cool),
+      miss: toNonNeg(miss)
+    })
   }, [selected, just, rush, cool, miss, score])
 
-  const ranked = useMemo(() => {
-    const list = records.flatMap(record => {
-      const option = optionMap.get(record.id)
-      if (!option) return []
-      const calc = computeRating(option, record.score, record.just, record.rush, record.cool, record.miss)
-      return [{ record, option, calc }]
-    })
-    list.sort((a, b) => b.calc.rating - a.calc.rating)
-    return list.map((item, i) => {
-      const weight = WEIGHT_DECAY ** i
-      return { ...item, rank: i + 1, weight, weighted: item.calc.rating * weight }
-    })
-  }, [records, optionMap])
+  const { ranked, totalRating } = useMemo(
+    () => calculateRanking(records, optionMap),
+    [records, optionMap],
+  )
 
-  const totalRating = ranked.reduce((sum, item) => sum + item.weighted, 0)
   const canAdd = !!selected && !!result && (result.S > 0 || result.judged > 0)
 
   const handleAdd = () => {
@@ -125,7 +89,7 @@ export default function RatingCalculator({ options }: { options: RatingChartOpti
       next = records.map(r => (r.id === selected.id ? nextRecord : r))
       setStatus('Chart changed, previous record overwritten')
     } else {
-      const prevRating = computeRating(selected, existing.score, existing.just, existing.rush, existing.cool, existing.miss).rating
+      const { rating: prevRating } = calculatePR(selected, existing)
       if (result.rating > prevRating) {
         next = records.map(r => (r.id === selected.id ? nextRecord : r))
         setStatus('New best recorded')
@@ -296,7 +260,7 @@ interface RecordRowProps {
   rank: number
   record: RatingRecord
   option: RatingChartOption
-  calc: ReturnType<typeof computeRating>
+  calc: PRResult
   weight: number
   weighted: number
   isExpanded: boolean
@@ -326,8 +290,15 @@ function RecordRow({ rank, record, option, calc, weight, weighted, isExpanded, o
       {isExpanded && (
         <tr className={styles.detailRow}>
           <td colSpan={6}>
-            SR: {fmt(option.nativeSR, 4)} · Achieve: {fmt(option.nativeSR > 0 ? (calc.rating / option.nativeSR) * 100 : null, 2)}% · S: {record.score} · J: {record.just} · R: {record.rush} · C: {record.cool} · M: {record.miss}
-            {calc.B > 0 ? ` · B: ${calc.B}` : ''}
+            SR: {fmt(option.nativeSR, 4)} · 
+            Score: {record.score}
+            &nbsp;·&nbsp;Just: {record.just}
+            &nbsp;·&nbsp;Rush: {record.rush}
+            &nbsp;·&nbsp;Cool: {record.cool}
+            &nbsp;·&nbsp;Miss: {record.miss}<br />
+            Judgement Quality: {calc.JQ}
+            &nbsp;·&nbsp;Attack Qulity: {fmt(calc.AQ)}
+            &nbsp;·&nbsp;Achieved: {fmt(option.nativeSR > 0 ? (calc.rating / option.nativeSR) * 100 : null, 2)}% 
           </td>
         </tr>
       )}
